@@ -261,11 +261,9 @@ class LeaseManager:
             )
         )
 
-        # SEEDED-BUG(SEED-02): 跨池抢占——忽略 pool_id 过滤
-        # 原实现按 pool_id 过滤可抢占租约；缺陷使 emergency 任务可抢占
-        # 其他设备池中的任务。症状：emergency run 被分配到非本池设备。
-        # if pool_id is not None:
-        #     stmt = stmt.join(Device).where(Device.pool_id == pool_id)
+        if pool_id is not None:
+            # 通过设备关联筛选设备池
+            stmt = stmt.join(Device).where(Device.pool_id == pool_id)
 
         result = self.session.execute(stmt)
         return list(result.scalars().all())
