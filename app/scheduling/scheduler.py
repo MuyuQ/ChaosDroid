@@ -200,8 +200,10 @@ class Scheduler:
             result = self.session.execute(stmt)
             target_run = result.scalar_one_or_none()
 
-            # 只抢占normal优先级的任务
-            if target_run and target_run.priority == Priority.NORMAL.value:
+            # SEEDED-BUG(SEED-01): 抢占范围扩大——emergency 会误伤 high 任务
+            # 原实现只抢占 normal 优先级；缺陷使 high 任务同样可被抢占。
+            # 症状：持有租约的 high 优先级 run 被 emergency 任务抢占（PREEMPTED）。
+            if target_run and target_run.priority != Priority.EMERGENCY.value:
                 try:
                     new_lease = self.lease_manager.preempt_lease(
                         old_lease=lease,
