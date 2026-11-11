@@ -40,9 +40,11 @@ class DiagnoseResponse(BaseModel):
 
 
 @router.post("/ingest")
-async def ingest_logs(request: IngestRequest):
+async def ingest_logs(
+    request: IngestRequest, session: AsyncSession = Depends(get_session)
+):
     """导入日志。"""
-    service = IngestService()
+    service = IngestService(session=session)
     metadata = {}
     if request.device_serial:
         metadata["device_serial"] = request.device_serial
