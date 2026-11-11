@@ -54,8 +54,16 @@ class PoolManager:
         """
         # 构建基础查询：状态为idle且健康分满足要求
         conditions = [
-            Device.status == DeviceStatus.IDLE.value,
-            Device.health_score >= min_health,
+            # SEEDED-BUG(SEED-03): 隔离绕过——QUARANTINED 设备仍可被调度
+            # 原实现只允许 IDLE 设备成为候选；缺陷把隔离设备一并放行。
+            # 症状：已隔离设备被分配执行新任务。
+            Device.status.in_(
+                [DeviceStatus.IDLE.value, DeviceStatus.QUARANTINED.value]
+            ),
+            # SEEDED-BUG(SEED-04): 健康度阈值失效——忽略 min_health 参数
+            # 原实现按调用方传入的 min_health 过滤；缺陷使阈值恒为 0。
+            # 症状：健康分远低于阈值的设备（如 10 分）被分配任务。
+            Device.health_score >= 0,
         ]
 
         # 如果指定了设备池ID，添加过滤条件
