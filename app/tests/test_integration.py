@@ -4,7 +4,7 @@
 """
 import asyncio
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -12,7 +12,9 @@ from sqlalchemy import select
 
 from app.models import (
     Device,
+    DeviceStatus,
     FaultProfile,
+    FaultType,
     ValidationProfile,
     RecoveryProfile,
     ScenarioTemplate,
@@ -61,7 +63,6 @@ async def sample_profiles(db_session):
         parameters={"pressure_mb": 500, "target_path": "/sdcard/test"},
         safe_cleanup_required=True,
         risk_level="medium",
-        is_active=True,
     )
     db_session.add(fault_profile)
     await db_session.flush()
@@ -379,8 +380,7 @@ class TestEndToEndScenarios:
             parameters={"pressure_mb": 500},
             safe_cleanup_required=True,
             risk_level="medium",
-            is_active=True,
-        )
+            )
 
         validation_profile = ValidationProfile(
             name="基础验证",
@@ -488,8 +488,7 @@ class TestEndToEndScenarios:
                     brand="Google",
                     status="available" if i % 2 == 0 else "busy",
                     pool_id=pool.id,
-                    is_active=True,
-                )
+                            )
                 for i in range(4)
             ]
             for device in devices:
@@ -499,8 +498,7 @@ class TestEndToEndScenarios:
             # 3. 创建设备租赁
             lease = DeviceLease(
                 device_id=devices[0].id,
-                worker_id="worker_test_001",
-                status="active",
+                lease_status="active",
                 expires_at=datetime.utcnow() + timedelta(hours=1),
             )
             session.add(lease)
@@ -529,8 +527,8 @@ class TestEndToEndScenarios:
                 select(DeviceLease).where(DeviceLease.device_id == devices[0].id)
             )
             loaded_lease = lease_result.scalar_one()
-            assert loaded_lease.status == "active"
-            assert loaded_lease.worker_id == "worker_test_001"
+            assert loaded_lease.lease_status == "active"
+            assert loaded_lease.expires_at is not None
 
     @pytest.mark.asyncio
     async def test_end_to_end_scenario_with_factories(self, db_engine):
@@ -565,7 +563,7 @@ class TestEndToEndScenarios:
             device = DeviceFactory.create(
                 serial="factory_test_device",
                 model="Pixel 7",
-                status=DeviceStatus.available,
+                status=DeviceStatus.IDLE,
             )
             session.add(device)
             await session.flush()

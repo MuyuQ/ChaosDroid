@@ -588,7 +588,7 @@ class TestScenarioOrchestrator:
         assert orchestrator.context["validator"] == validator
         assert orchestrator.context["recovery"] == recovery
 
-    @patch("chaosdroid.orchestrators.state_machine.get_session_context")
+    @patch("app.orchestrators.state_machine.get_session_context")
     async def test_run_with_nonexistent_run(self, mock_session_context):
         """测试执行记录不存在时返回失败。"""
         mock_session = AsyncMock()

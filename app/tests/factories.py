@@ -340,7 +340,6 @@ class DeviceFactory(BaseFactory):
         brand: Optional[str] = None,
         status: Optional[DeviceStatus] = None,
         pool_id: Optional[int] = None,
-        is_active: bool = True,
         **kwargs,
     ) -> Device:
         """创建设备.
@@ -351,7 +350,6 @@ class DeviceFactory(BaseFactory):
             brand: 设备品牌
             status: 设备状态
             pool_id: 所属设备池 ID
-            is_active: 是否激活
 
         Returns:
             Device: 设备实例
@@ -362,7 +360,6 @@ class DeviceFactory(BaseFactory):
             brand=brand or cls._random_choice(cls.BRANDS),
             status=status.value if status else cls._random_choice(cls.STATUS_LIST).value,
             pool_id=pool_id,
-            is_active=is_active,
             **kwargs,
         )
 
