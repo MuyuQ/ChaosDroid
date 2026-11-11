@@ -11,6 +11,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models import (
+    Device,
     FaultProfile,
     ValidationProfile,
     RecoveryProfile,
