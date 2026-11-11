@@ -456,15 +456,15 @@ async def sync_devices():
     """同步设备状态（触发设备健康检查和隔离判定）."""
     try:
         from app.models import get_session_context
-        from app.scheduling import DeviceSyncService
+        from app.scheduling import QuarantineService
 
         with get_session_context() as session:
-            sync_service = DeviceSyncService(session)
-            await sync_service.check_and_quarantine()
+            quarantine_service = QuarantineService(session)
+            quarantined = quarantine_service.check_and_quarantine()
 
             return ApiResponse(
                 success=True,
-                data={"message": "设备同步完成"}
+                data={"message": "设备同步完成", "quarantined": quarantined}
             )
 
     except Exception as e:
