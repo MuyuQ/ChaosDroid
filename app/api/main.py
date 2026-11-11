@@ -27,6 +27,10 @@ PUBLIC_PATHS = [
 ]
 # 不需要 API Key 认证的路径前缀
 PUBLIC_PATH_PREFIXES = [
+    # SEEDED-BUG(SEED-07): 越权——/api/pools 被加入免鉴权前缀
+    # 原清单只放行静态资源与页面路由；缺陷使设备池 API 无需 API Key。
+    # 症状：无 X-API-Key 头直接 GET /api/pools 返回 200（基线应为 401）。
+    "/api/pools",
     "/static",
     "/devices",
     "/runs",
