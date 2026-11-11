@@ -128,6 +128,10 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     init_engine(settings.database_path)
     await create_tables()
+    # 诊断子系统使用独立引擎（同一 SQLite 文件），其表结构单独创建
+    from app.diagnosis.models.db import init_db as init_diagnosis_db
+
+    await init_diagnosis_db()
 
     # 启动诊断 Worker
     _diagnosis_worker = DiagnosisWorker(poll_interval_sec=5, batch_size=10)
