@@ -52,7 +52,7 @@ async def ingest_logs(
         metadata["test_type"] = request.test_type
 
     try:
-        run_id = service.ingest_path(request.log_path, metadata)
+        run_id = await service.ingest_path(request.log_path, metadata)
         return {"run_id": run_id, "status": "success"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"导入失败：{str(e)}")
