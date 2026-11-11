@@ -108,6 +108,17 @@ async def _list_mock_devices() -> List[DeviceInfo]:
 
 # ==================== API端点 ====================
 
+def _sync_session():
+    """同步 Session：调度/隔离服务栈为同步 ORM 实现（与 worker 修复一致）。"""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from app.config.settings import get_settings
+
+    engine = create_engine(f"sqlite:///{get_settings().database_path}")
+    return Session(engine)
+
+
 @router.get("", response_model=ApiResponse)
 async def list_devices(
     mode: str = Query("mock", description="执行器模式: mock 或 real"),
@@ -458,7 +469,7 @@ async def sync_devices():
         from app.models import get_session_context
         from app.scheduling import QuarantineService
 
-        with get_session_context() as session:
+        with _sync_session() as session:
             quarantine_service = QuarantineService(session)
             quarantined = quarantine_service.check_and_quarantine()
 
@@ -483,7 +494,7 @@ async def recover_device(
         from app.models import get_session_context, Device
         from app.scheduling import QuarantineService
 
-        with get_session_context() as session:
+        with _sync_session() as session:
             device = session.get(Device, device_id)
             if not device:
                 return ApiResponse(
@@ -527,7 +538,7 @@ async def quarantine_device(
         from app.models import get_session_context, Device
         from app.scheduling import QuarantineService
 
-        with get_session_context() as session:
+        with _sync_session() as session:
             device = session.get(Device, device_id)
             if not device:
                 return ApiResponse(
@@ -563,9 +574,9 @@ async def list_quarantined_devices():
         from app.models import get_session_context
         from app.scheduling import QuarantineService
 
-        with get_session_context() as session:
+        with _sync_session() as session:
             quarantine_service = QuarantineService(session)
-            devices = quarantine_service.get_quarantined()
+            devices = quarantine_service.get_quarantined_devices()
 
             return ApiResponse(
                 success=True,
