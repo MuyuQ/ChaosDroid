@@ -19,7 +19,10 @@ class PoolCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=64, description="设备池名称")
     purpose: str = Field(..., description="用途: stable/stress/emergency")
     reserved_emergency_ratio: float = Field(0.2, ge=0.0, le=1.0, description="预留应急比例")
-    max_parallel_jobs: Optional[int] = Field(None, ge=1, description="最大并行任务数")
+    # SEEDED-BUG(SEED-06): 参数校验失效——负数/零并行度被接受
+    # 原实现 max_parallel_jobs 带 ge=1；缺陷移除下界约束。
+    # 症状：POST /api/pools 提交 max_parallel_jobs=-5 返回 200（基线 422）。
+    max_parallel_jobs: Optional[int] = Field(None, description="最大并行任务数")
     enabled: bool = Field(True, description="是否启用")
 
 

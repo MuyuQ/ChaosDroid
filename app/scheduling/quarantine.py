@@ -36,10 +36,8 @@ class QuarantineService:
         Returns:
             是否成功隔离（已隔离的设备返回False）
         """
-        # SEEDED-BUG(SEED-06): 隔离幂等守卫失效——重复隔离不再被拒绝
-        # 原实现对已隔离设备返回 False；缺陷使幂等守卫形同虚设。
-        # 症状：对同一设备连续 POST quarantine 均返回成功，且事件表重复记录。
-        if False:
+        # 如果设备已被隔离，返回False
+        if device.status == DeviceStatus.QUARANTINED.value:
             logger.warning(f"设备 {device.serial} 已处于隔离状态")
             return False
 
