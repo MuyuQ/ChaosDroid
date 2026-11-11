@@ -365,9 +365,12 @@ async def cancel_run(
         if not run:
             return None
 
-        # 只有排队或准备中状态才能取消
-        if run.status not in (RunStatus.QUEUED.value, RunStatus.PREPARING.value):
-            return None
+        # SEEDED-BUG(SEED-09): 取消守卫失效——终态 run 也可被取消
+        # 原实现仅允许 queued / preparing 状态取消；缺陷使守卫形同虚设。
+        # 症状：对 completed / failed 的 run 调用取消端点仍返回成功，
+        # run 被改写为 failed 且 finished_at 被覆盖（终态不可变被破坏）。
+        # if run.status not in (RunStatus.QUEUED.value, RunStatus.PREPARING.value):
+        #     return None
 
         run.status = RunStatus.FAILED.value
         run.finished_at = datetime.utcnow()

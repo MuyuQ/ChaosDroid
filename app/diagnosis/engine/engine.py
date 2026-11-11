@@ -186,11 +186,13 @@ class RuleEngine:
                     return 0
             return 0
 
-        # 按 priority 降序 -> stage_order 降序 -> evidence_completeness 降序 排序
+        # SEEDED-BUG(SEED-10): 冲突消解反转——低优先级规则胜出
+        # 原实现按 priority 降序取最优规则；缺陷使排序方向颠倒。
+        # 症状：多规则同时命中的诊断输入给出与基线不同的（低优先级）分类。
         return sorted(
             matched_rules,
             key=lambda r: (
-                -r.priority,  # 优先级高的优先
+                r.priority,  # 优先级低的优先（缺陷）
                 -get_rule_stage_order(r),  # 后阶段优先
                 -evidence_completeness(r, events),  # 证据完整度优先
             ),
